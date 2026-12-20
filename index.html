@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle Arena</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#151d35;padding:18px;
+ border-bottom:2px solid #ff9d00;
+ display:flex;justify-content:space-between;align-items:center;
+}
+header h1{color:#ff9d00;margin:0;font-size:23px}
+.container{max-width:650px;margin:auto;padding:15px}
+.card{
+ background:#18233e;padding:17px;
+ border-radius:14px;margin:15px 0;
+ border:1px solid #293755;
+}
+h2{font-size:21px}
+h3{color:#ffb52e;margin-top:5px}
+input,select{
+ width:100%;padding:13px;margin:7px 0;
+ border:0;border-radius:8px;background:#eef1f8;
+ color:#111;font-size:15px;
+}
+button{
+ background:#ff9d00;color:#111;border:0;
+ padding:12px 16px;border-radius:8px;
+ font-weight:bold;cursor:pointer;margin:5px 2px;
+}
+button:hover{background:#ffc04d}
+.secondary{background:#34415f;color:white}
+.hidden{display:none!important}
+.muted{color:#aebbd3;font-size:13px}
+.orange{color:#ffb52e}
+.balance{
+ font-size:30px;color:#ffb52e;font-weight:bold;
+}
+.game-card{
+ background:linear-gradient(135deg,#202d4c,#151d35);
+ border-left:4px solid #ff9d00;
+}
+.game-card p{color:#c6d0e4}
+.nav{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:6px;margin:15px 0;
+}
+.nav button{
+ margin:0;padding:11px 3px;font-size:12px;
+ background:#202b45;color:white;
+}
+.nav button.active{background:#ff9d00;color:#111}
+.match{
+ background:#202b45;padding:13px;
+ border-radius:10px;margin:10px 0;
+ border-left:4px solid #ff9d00;
+}
+.match-time{color:#ffb52e;font-weight:bold}
+.status{font-size:12px;color:#aebbd3}
+.row{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;
+}
+.member-title{color:#ffb52e}
+#message,#joinMessage,#walletMessage{color:#ffca67}
+.history-item{
+ border-bottom:1px solid #35415c;
+ padding:10px 0;font-size:14px;
+}
+.green{color:#60e69a}
+.red{color:#ff8585}
+.small{font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚔ BATTLE ARENA</h1>
+<span class="orange">ESPORTS</span>
+</header>
+
+<div class="container">
+
+<!-- LOGIN / REGISTER -->
+
+<div class="card" id="authBox">
+<h2 id="formTitle">Create Account</h2>
+
+<form id="authForm">
+<div id="registerFields">
+<input id="playerName" placeholder="Player Name" required>
+<input id="ffUid" placeholder="Free Fire UID" required>
+</div>
+
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+
+<div id="confirmBox">
+<input id="confirmPassword" type="password" placeholder="Confirm Password" required>
+</div>
+
+<p class="orange hidden" id="forgotBtn">Forgot Password?</p>
+
+<button type="submit" id="submitBtn">REGISTER</button>
+</form>
+
+<p class="orange" id="switchBtn">Already have an account? Login</p>
+<p id="message"></p>
+</div>
+
+<!-- MAIN APP -->
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<div class="row">
+<div>
+<p class="muted">WELCOME TO BATTLE ARENA</p>
+<h2 id="welcomeName">PLAYER</h2>
+<p class="muted" id="userEmail"></p>
+</div>
+<div style="font-size:35px">🏆</div>
+</div>
+</div>
+
+<!-- NAVIGATION -->
+
+<div class="nav">
+<button class="active" onclick="showPage('home',this)">🏠 Home</button>
+<button onclick="showPage('matches',this)">🎮 Matches</button>
+<button onclick="showPage('wallet',this)">🪙 Wallet</button>
+<button onclick="showPage('profile',this)">👤 Profile</button>
+</div>
+
+<!-- HOME -->
+
+<div id="homePage">
+
+<div class="card">
+<p class="muted">YOUR DEMO WALLET BALANCE</p>
+<div class="balance"><span id="homeBalance">100</span> Coins</div>
+<button onclick="showPage('wallet',document.querySelectorAll('.nav button')[2])">
+OPEN WALLET
+</button>
+<p class="small muted">Demo coins have no real-world cash value.</p>
+</div>
+
+<h2>🔥 TOURNAMENT MODES</h2>
+
+<div class="card game-card">
+<h3>⚔ BATTLE ROYALE</h3>
+<p>48 Player Slots</p>
+<p>SOLO / DUO / SQUAD</p>
+<p class="orange">Entry: 6 Demo Coins</p>
+<button onclick="openJoin('Battle Royale')">JOIN TOURNAMENT</button>
+</div>
+
+<div class="card game-card">
+<h3>🛡 CLASH SQUAD</h3>
+<p>8 Players (4 vs 4)</p>
+<p class="orange">Entry: 40 Demo Coins / Team</p>
+<p>Winning Team: 70 Demo Coins</p>
+<button onclick="openJoin('Clash Squad')">JOIN TOURNAMENT</button>
+</div>
+
+<div class="card game-card">
+<h3>🎯 LONE WOLF CUSTOM</h3>
+<p>Headshot Mode / Normal Mode</p>
+<p>SOLO / DUO</p>
+<p class="orange">Entry: 10 Demo Coins</p>
+<p>Winner: 15 Demo Coins</p>
+<button onclick="openJoin('Lone Wolf')">JOIN TOURNAMENT</button>
+</div>
+
+<div class="card">
+<h3>⏰ DAILY MATCH SCHEDULE</h3>
+<p>First match: 6:00 AM</p>
+<p>New matches every 25 minutes.</p>
+<p>All three modes run together.</p>
+<button onclick="showPage('matches',document.querySelectorAll('.nav button')[1])">
+VIEW MATCH TIMETABLE
+</button>
+</div>
+
+</div>
+
+<!-- MATCHES -->
+
+<div id="matchesPage" class="hidden">
+
+<h2>🎮 MATCH CENTER</h2>
+
+<div class="card">
+<h3>24×7 MATCH SCHEDULE</h3>
+<p class="muted">Daily schedule starts at 6:00 AM. All times are Indian Standard Time.</p>
+<p class="orange">One match of each mode every 25 minutes.</p>
+</div>
+
+<div class="card">
+<h3>UPCOMING MATCHES</h3>
+<div id="matchList"></div>
+</div>
+
+<div class="card">
+<h3>DAILY MATCH COUNT</h3>
+<p>Battle Royale: 58 matches</p>
+<p>Clash Squad: 58 matches</p>
+<p>Lone Wolf: 58 matches</p>
+<h2 class="orange">174 Scheduled Matches</h2>
+</div>
+
+</div>
+
+<!-- WALLET -->
+
+<div id="walletPage" class="hidden">
+
+<h2>🪙 DEMO WALLET</h2>
+
+<div class="card">
+<p class="muted">AVAILABLE DEMO BALANCE</p>
+<div class="balance"><span id="walletBalance">100</span> Coins</div>
+<button onclick="addDemoCoins()">+ ADD DEMO COINS</button>
+<p class="small muted">This button only adds virtual demo coins. No payment is made.</p>
+</div>
+
+<div class="card">
+<h3>DEMO WITHDRAWAL</h3>
+<p class="muted">Test the withdrawal request interface. No money will be sent.</p>
+<input id="withdrawAmount" type="number" min="1" placeholder="Enter demo coins">
+<button onclick="demoWithdraw()">TEST DEMO REQUEST</button>
+<p id="walletMessage"></p>
+</div>
+
+<div class="card">
+<h3>TRANSACTION HISTORY</h3>
+<div id="historyList"></div>
+</div>
+
+</div>
+
+<!-- PROFILE -->
+
+<div id="profilePage" class="hidden">
+
+<h2>👤 MY PROFILE</h2>
+
+<div class="card">
+<h3>PLAYER DETAILS</h3>
+<p>Player: <span id="profileName"></span></p>
+<p>Email: <span id="profileEmail"></span></p>
+<p>UID: <span id="profileUid">Not saved</span></p>
+<p class="muted">Your Free Fire UID from registration is not currently stored in your profile.</p>
+<button onclick="logout()">LOGOUT</button>
+</div>
+
+</div>
+
+<!-- TOURNAMENT JOIN -->
+
+<div id="joinPage" class="hidden">
+
+<div class="card">
+<h2>🏆 TOURNAMENT REGISTRATION</h2>
+<p id="joinMode" class="orange"></p>
+
+<form id="joinForm">
+
+<input id="joinTeamName" placeholder="Team Name" required>
+
+<label>Team Type</label>
+<select id="joinTeamType">
+<option value="SOLO">SOLO</option>
+<option value="DUO">DUO</option>
+<option value="SQUAD">SQUAD</option>
+</select>
+
+<div id="loneOptions" class="hidden">
+<label>Lone Wolf Mode</label>
+<select id="loneType">
+<option>Headshot</option>
+<option>Normal</option>
+</select>
+</div>
+
+<div id="joinMembers"></div>
+
+<button type="submit">JOIN WITH DEMO COINS</button>
+</form>
+
+<button class="secondary" onclick="showPage('home',document.querySelector('.nav button'))">
+← BACK
+</button>
+
+<p id="joinMessage"></p>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut,
+ sendPasswordResetEmail,
+ updateProfile
+}
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDhYgXiVHJU9HLcmr7DApJ1pzHUyQKo-Rc",
+ authDomain: "battle-arena-edea6.firebaseapp.com",
+ projectId: "battle-arena-edea6",
+ storageBucket: "battle-arena-edea6.firebasestorage.app",
+ messagingSenderId: "1025112267135",
+ appId: "1:1025112267135:web:248d94ae8effd95a61224a",
+ measurementId: "G-VJ75KQ9Z6G"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+let isRegister=true;
+let selectedMode="";
+let currentUser=null;
+
+const $=id=>document.getElementById(id);
+
+let wallet=100;
+let history=[];
+
+function loadWallet(user){
+ const key="ba_demo_"+user.uid;
+ wallet=Number(localStorage.getItem(key) || 100);
+ history=JSON.parse(localStorage.getItem(key+"_history") || "[]");
+ updateWallet();
+}
+
+function saveWallet(){
+ if(!currentUser)return;
+ const key="ba_demo_"+currentUser.uid;
+ localStorage.setItem(key,wallet);
+ localStorage.setItem(key+"_history",JSON.stringify(history));
+ updateWallet();
+}
+
+function addHistory(text){
+ history.unshift({
+  text,
+  date:new Date().toLocaleString("en-IN")
+ });
+ saveWallet();
+}
+
+function updateWallet(){
+ $("walletBalance").textContent=wallet;
+ $("homeBalance").textContent=wallet;
+
+ $("historyList").innerHTML=history.length
+ ?history.map(item=>`
+  <div class="history-item">
+   ${escapeHTML(item.text)}
+   <div class="muted small">${escapeHTML(item.date)}</div>
+  </div>`).join("")
+ :'<p class="muted">No transactions yet.</p>';
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+window.addDemoCoins=()=>{
+ wallet+=50;
+ addHistory("+50 Demo Coins added");
+ $("walletMessage").textContent="50 Demo Coins added successfully!";
+};
+
+window.demoWithdraw=()=>{
+ const amount=Number($("withdrawAmount").value);
+
+ if(!Number.isInteger(amount)||amount<=0){
+  $("walletMessage").textContent="Enter a valid amount.";
+  return;
+ }
+
+ if(amount>wallet){
+  $("walletMessage").textContent="Not enough demo coins.";
+  return;
+ }
+
+ $("walletMessage").textContent=
+ "Demo withdrawal request preview created. No money will be sent.";
+ addHistory("Demo withdrawal request preview: "+amount+" Coins");
+ $("withdrawAmount").value="";
+};
+
+// AUTH SWITCH
+
+$("switchBtn").onclick=()=>{
+ isRegister=!isRegister;
+
+ $("formTitle").textContent=isRegister?"Create Account":"Login";
+ $("submitBtn").textContent=isRegister?"REGISTER":"LOGIN";
+ $("switchBtn").textContent=isRegister?
+ "Already have an account? Login":"New user? Create Account";
+
+ $("registerFields").classList.toggle("hidden",!isRegister);
+ $("confirmBox").classList.toggle("hidden",!isRegister);
+ $("forgotBtn").classList.toggle("hidden",isRegister);
+
+ $("playerName").required=isRegister;
+ $("ffUid").required=isRegister;
+ $("confirmPassword").required=isRegister;
+
+ $("message").textContent="";
+ $("authForm").reset();
+};
+
+// REGISTER / LOGIN
+
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const userEmail=$("email").value.trim();
+ const userPassword=$("password").value;
+
+ $("message").textContent="Please wait...";
+
+ try{
+  if(isRegister){
+
+   if(userPassword!==$("confirmPassword").value){
+    $("message").textContent="Passwords do not match!";
+    return;
+   }
+
+   const result=await createUserWithEmailAndPassword(
+    auth,userEmail,userPassword
+   );
+
+   await updateProfile(result.user,{
+    displayName:$("playerName").value.trim()
+   });
+
+   $("message").textContent="Account created!";
+
+  }else{
+
+   await signInWithEmailAndPassword(
+    auth,userEmail,userPassword
+   );
+
+   $("message").textContent="Login successful!";
+  }
+
+ }catch(error){
+  $("message").textContent=error.message;
+ }
+});
+
+// FORGOT PASSWORD
+
+$("forgotBtn").onclick=async()=>{
+ const userEmail=$("email").value.trim();
+
+ if(!userEmail){
+  $("message").textContent="Enter your email first.";
+  return;
+ }
+
+ try{
+  await sendPasswordResetEmail(auth,userEmail);
+  $("message").textContent="Reset link sent to your email.";
+ }catch(error){
+  $("message").textContent=error.message;
+ }
+};
+
+// AUTH STATE
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+
+ if(user){
+  $("authBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  $("welcomeName").textContent=user.displayName||"PLAYER";
+  $("userEmail").textContent=user.email;
+  $("profileName").textContent=user.displayName||"PLAYER";
+  $("profileEmail").textContent=user.email;
+
+  loadWallet(user);
+  createSchedule();
+
+ }else{
+  $("authBox").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+ }
+});
+
+window.logout=async()=>{
+ await signOut(auth);
+};
+
+// NAVIGATION
+
+window.showPage=(page,button)=>{
+ ["home","matches","wallet","profile","join"].forEach(name=>{
+  $(name+"Page").classList.toggle("hidden",name!==page);
+ });
+
+ document.querySelectorAll(".nav button").forEach(btn=>{
+  btn.classList.remove("active");
+ });
+
+ if(button && button.classList.contains("nav-button")){
+  button.classList.add("active");
+ }
+ if(page==="wallet")updateWallet();
+};
+
+// MATCH SCHEDULE
+
+function createSchedule(){
+ const now=new Date();
+ const matches=[];
+
+ for(let dayOffset=-1;dayOffset<=1;dayOffset++){
+  const anchor=new Date(now);
+  anchor.setDate(anchor.getDate()+dayOffset);
+  anchor.setHours(6,0,0,0);
+
+  for(let i=0;i<58;i++){
+   const time=new Date(anchor.getTime()+i*25*60000);
+
+   if(time>now){
+    matches.push(time);
+   }
+  }
+ }
+
+ matches.sort((a,b)=>a-b);
+
+ const list=$("matchList");
+ list.innerHTML="";
+
+ matches.slice(0,6).forEach((time,index)=>{
+  const formatted=time.toLocaleTimeString("en-IN",{
+   hour:"2-digit",minute:"2-digit",hour12:true
+  });
+
+  ["Battle Royale","Clash Squad","Lone Wolf"].forEach(mode=>{
+   const card=document.createElement("div");
+   card.className="match";
+
+   const name=document.createElement("strong");
+   name.textContent=mode;
+
+   const timeText=document.createElement("div");
+   timeText.className="match-time";
+   timeText.textContent="⏰ "+formatted;
+
+   const status=document.createElement("div");
+   status.className="status";
+   status.textContent="Scheduled Match";
+
+   card.append(name,timeText,status);
+   list.appendChild(card);
+  });
+ });
+}
+
+// TOURNAMENT JOIN
+
+window.openJoin=mode=>{
+ selectedMode=mode;
+
+ $("joinMode").textContent=mode;
+ $("joinPage").classList.remove("hidden");
+ $("homePage").classList.add("hidden");
+ $("matchesPage").classList.add("hidden");
+ $("walletPage").classList.add("hidden");
+ $("profilePage").classList.add("hidden");
+
+ $("loneOptions").classList.toggle("hidden",mode!=="Lone Wolf");
+
+ $("joinTeamType").innerHTML=mode==="Lone Wolf"
+ ?'<option value="SOLO">SOLO</option><option value="DUO">DUO</option>'
+ :mode==="Clash Squad"
+ ?'<option value="SQUAD">SQUAD</option>'
+ :'<option value="SOLO">SOLO</option><option value="DUO">DUO</option><option value="SQUAD">SQUAD</option>';
+
+ createMemberFields();
+};
+
+function createMemberFields(){
+ const type=$("joinTeamType").value;
+ const members=selectedMode==="Clash Squad"?8:
+ type==="SOLO"?1:type==="DUO"?2:4;
+
+ const area=$("joinMembers");
+ area.innerHTML="";
+
+ for(let i=1;i<=members;i++){
+  const heading=document.createElement("h3");
+  heading.className="member-title";
+  heading.textContent=i===1?"Captain Details":"Player "+i;
+
+  const name=document.createElement("input");
+  name.placeholder="Player "+i+" Name";
+  name.required=true;
+  name.name="memberName";
+
+  const uid=document.createElement("input");
+  uid.placeholder="Player "+i+" Free Fire UID";
+  uid.required=true;
+  uid.name="memberUID";
+
+  area.append(heading,name,uid);
+ }
+}
+
+$("joinTeamType").onchange=createMemberFields;
+
+// JOIN FORM
+
+$("joinForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const type=$("joinTeamType").value;
+
+ const cost=selectedMode==="Battle Royale"?6:
+ selectedMode==="Clash Squad"?40:10;
+
+ if(wallet<cost){
+  $("joinMessage").textContent="Not enough Demo Coins. Add Demo Coins in Wallet.";
+  return;
+ }
+
+ const names=[...document.querySelectorAll('[name="memberName"]')];
+ const uids=[...document.querySelectorAll('[name="memberUID"]')];
+
+ if(names.some(x=>!x.value.trim())||uids.some(x=>!x.value.trim())){
+  $("joinMessage").textContent="Fill all player details.";
+  return;
+ }
+
+ wallet-=cost;
+ addHistory("Tournament demo entry: "+selectedMode+" (-"+cost+" Coins)");
+
+ $("joinMessage").textContent=
+ "Demo registration successful! "+selectedMode+" / "+type+
+ ". Your details are not saved to a tournament database yet.";
+
+ $("joinForm").reset();
+ createMemberFields();
+});
+
+console.log("Battle Arena Loaded!");
+
+</script>
+</body>
+</html>
