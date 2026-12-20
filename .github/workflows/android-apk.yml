@@ -1,22 +1,32 @@
-- uses: actions/checkout@v4
+name: Build Android APK
 
-- uses: actions/setup-node@v4
-  with:
-    node-version: 20
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
 
-- uses: actions/setup-java@v4
-  with:
-    distribution: temurin
-    java-version: 17
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-- uses: android-actions/setup-android@v3
-  with:
-    accept-android-sdk-licenses: true
-    cmdline-tools-version: latest
-    packages: platform-tools
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-- name: Accept remaining SDK licenses
-  shell: bash
-  run:
-    set -o pipefail
-    yes | sdkmanager --licenses || true
+      - name: Set up JDK 17
+        uses: actions/setup-jdk@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
