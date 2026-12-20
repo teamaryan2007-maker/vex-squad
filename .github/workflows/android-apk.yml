@@ -17,6 +17,6 @@
 
 - name: Accept remaining SDK licenses
   shell: bash
-  run: |
+  run:
     set -o pipefail
     yes | sdkmanager --licenses || true
